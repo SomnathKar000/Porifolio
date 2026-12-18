@@ -10,6 +10,8 @@ import {
 } from "../utils/snow";
 
 const STORAGE_KEY = "snow-enabled";
+/** Cursor counts as "moving" for this long after its last movement. */
+const MOVE_IDLE_MS = 80;
 
 const readPreference = (): boolean => {
   try {
@@ -75,6 +77,7 @@ export const Snowfall: React.FC = () => {
     let height = 0;
     let flakes: Flake[] = [];
     let pointer: Pointer | null = null;
+    let lastMove = 0;
     let frame = 0;
     let last = performance.now();
 
@@ -98,8 +101,10 @@ export const Snowfall: React.FC = () => {
       last = now;
       ctx.clearRect(0, 0, width, height);
       const rgb = modeRef.current === "dark" ? "255,255,255" : "110,140,185";
+      // Snow only reacts while the mouse is moving; a resting cursor is ignored.
+      const moving = pointer && now - lastMove < MOVE_IDLE_MS ? pointer : null;
       for (const flake of flakes) {
-        stepFlake(flake, step, now, width, height, pointer);
+        stepFlake(flake, step, now, width, height, moving);
         ctx.beginPath();
         ctx.fillStyle = `rgba(${rgb},${flake.opacity})`;
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
@@ -121,6 +126,7 @@ export const Snowfall: React.FC = () => {
     // Mouse only: touch input never pushes the snow.
     const onPointerMove = (e: PointerEvent) => {
       pointer = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
+      lastMove = performance.now();
     };
     const onPointerLeave = () => {
       pointer = null;

@@ -37,12 +37,13 @@ export const createFlake = (
   random: () => number = Math.random,
   startAtTop = false
 ): Flake => {
-  const radius = 0.8 + random() * 2;
+  // Small specks, like LeetCode's snow (about 1-3px across).
+  const radius = 0.5 + random() * 0.9;
   return {
     x: random() * width,
     y: startAtTop ? -radius * 2 : random() * height,
     radius,
-    fall: 0.35 + radius * 0.28,
+    fall: 0.3 + radius * 0.35,
     vx: 0,
     vy: 0,
     phase: random() * Math.PI * 2,

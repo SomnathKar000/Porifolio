@@ -7,7 +7,7 @@ The decorative winter effect: a field of falling Flakes drawn behind nothing and
 A single falling particle of the Snowfall.
 
 ## Repulsion
-The way Flakes are pushed away from the visitor's pointer and then drift back to their normal fall once it leaves.
+The way Flakes are pushed away from the visitor's pointer while it is moving, then drift back to their normal fall. A pointer at rest does not repel; Flakes fall straight past it.
 
 ## Repulsion radius
 The distance around the pointer within which Repulsion acts; its strength fades towards the edge.
