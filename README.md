@@ -64,6 +64,6 @@ npm run preview
 ## Contact
 
 - **Email**: somnathkar2023@gmail.com
-- **LinkedIn**: [Somnath Kar](https://www.linkedin.com/in/somnath-kar-aa73aa1a3/)
+- **LinkedIn**: [Somnath Kar](https://www.linkedin.com/in/somnathkar000/)
 - **GitHub**: [SomnathKar000](https://github.com/SomnathKar000)
 - **LeetCode**: [SomnathKar000](https://leetcode.com/SomnathKar000/)

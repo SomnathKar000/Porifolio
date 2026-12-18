@@ -49,7 +49,7 @@ export const getAccounts = (mode: ThemeMode): SocialAccount[] => {
     },
     {
       name: "LinkedIn",
-      link: "https://www.linkedin.com/in/somnath-kar-aa73aa1a3/",
+      link: "https://www.linkedin.com/in/somnathkar000/",
       icon: (
         <HugeiconsIcon
           icon={Linkedin02Icon}

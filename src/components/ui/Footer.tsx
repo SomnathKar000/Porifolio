@@ -37,7 +37,7 @@ export const Footer: React.FC = () => {
           <a
             aria-label="LinkedIn"
             className="hover:text-white transition-colors duration-150 p-1"
-            href="https://www.linkedin.com/in/somnath-kar-aa73aa1a3/"
+            href="https://www.linkedin.com/in/somnathkar000/"
             rel="noopener noreferrer"
             target="_blank"
           >

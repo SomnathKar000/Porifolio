@@ -214,7 +214,7 @@ export const ContactView: React.FC = () => {
               </a>
               <a
                 className="group/link text-neutral-300 hover:text-white transition-colors inline-flex items-center gap-1 font-medium"
-                href="https://www.linkedin.com/in/somnath-kar-aa73aa1a3/"
+                href="https://www.linkedin.com/in/somnathkar000/"
                 rel="noopener noreferrer"
                 target="_blank"
               >
