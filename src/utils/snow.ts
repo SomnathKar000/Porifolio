@@ -30,12 +30,16 @@ const PART = 0.05;
 /** Hard cap on the speed a flake can gain from the pointer. */
 const MAX_PUSH_SPEED = 2.2;
 
-/** Snow season: 1 December to 7 January (inclusive). */
+/** Snow season: 1 December to 15 January (inclusive). */
 export const isSnowSeason = (date: Date): boolean => {
   const month = date.getMonth(); // 0-based
   const day = date.getDate();
-  return month === 11 || (month === 0 && day <= 7);
+  return month === 11 || (month === 0 && day <= 15);
 };
+
+/** The year a Snow season started in (January belongs to the previous year's season). */
+export const snowSeasonYear = (date: Date): number =>
+  date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear();
 
 /** Flake count scales with viewport area, within sane bounds. */
 export const flakeCountFor = (width: number, height: number): number =>

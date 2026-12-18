@@ -6,25 +6,30 @@ import {
   createFlake,
   flakeCountFor,
   isSnowSeason,
+  snowSeasonYear,
   stepFlake,
 } from "../utils/snow";
 
 const STORAGE_KEY = "snow-enabled";
 
+// The saved choice is scoped to one Snow season, so last winter's choice
+// doesn't carry over into the next one.
+const seasonKey = () => String(snowSeasonYear(new Date()));
+
 const readPreference = (): boolean => {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "1") return true;
-    if (stored === "0") return false;
+    if (stored === `${seasonKey()}:1`) return true;
+    if (stored === `${seasonKey()}:0`) return false;
   } catch {
-    /* storage unavailable: fall back to the Snow season default */
+    /* storage unavailable: fall back to on */
   }
-  return isSnowSeason(new Date());
+  return true;
 };
 
 const writePreference = (enabled: boolean) => {
   try {
-    window.localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
+    window.localStorage.setItem(STORAGE_KEY, `${seasonKey()}:${enabled ? "1" : "0"}`);
   } catch {
     /* ignore */
   }
@@ -52,12 +57,14 @@ const useReducedMotion = (): boolean => {
 export const Snowfall: React.FC = () => {
   const { mode } = Contextvalues();
   const reducedMotion = useReducedMotion();
+  // Snowfall only exists during the Snow season (checked once per page load).
+  const [inSeason] = useState(() => isSnowSeason(new Date()));
   const [enabled, setEnabled] = useState<boolean>(readPreference);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
-  const active = enabled && !reducedMotion;
+  const active = inSeason && enabled && !reducedMotion;
 
   const toggle = useCallback(() => {
     const next = !enabled;
@@ -165,7 +172,7 @@ export const Snowfall: React.FC = () => {
     };
   }, [active]);
 
-  if (reducedMotion) return null;
+  if (!inSeason || reducedMotion) return null;
 
   return (
     <>
