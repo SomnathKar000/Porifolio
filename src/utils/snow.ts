@@ -15,10 +15,20 @@ export interface Flake {
 export interface Pointer {
   x: number;
   y: number;
+  /** Smoothed pointer velocity in px per frame at 60fps. */
+  vx: number;
+  vy: number;
 }
 
-export const REPULSION_RADIUS = 120;
-const REPULSION_STRENGTH = 5;
+export const REPULSION_RADIUS = 90;
+/** Pointer speed (px/frame) below which the cursor is treated as resting. */
+export const MIN_POINTER_SPEED = 0.6;
+/** How strongly the pointer drags nearby flakes along its direction. */
+const DRAG = 0.035;
+/** Small sideways parting so flakes flow around the cursor like water. */
+const PART = 0.05;
+/** Hard cap on the speed a flake can gain from the pointer. */
+const MAX_PUSH_SPEED = 2.2;
 
 /** Snow season: 1 December to 7 January (inclusive). */
 export const isSnowSeason = (date: Date): boolean => {
@@ -65,19 +75,31 @@ export const stepFlake = (
   random: () => number = Math.random
 ): Flake => {
   if (pointer) {
+    const speed = Math.hypot(pointer.vx, pointer.vy);
     const dx = flake.x - pointer.x;
     const dy = flake.y - pointer.y;
     const dist = Math.hypot(dx, dy);
-    if (dist < REPULSION_RADIUS && dist > 0.001) {
+    if (speed > MIN_POINTER_SPEED && dist < REPULSION_RADIUS && dist > 0.001) {
       const falloff = 1 - dist / REPULSION_RADIUS;
-      const force = falloff * falloff * REPULSION_STRENGTH * step;
-      flake.vx += (dx / dist) * force;
-      flake.vy += (dy / dist) * force;
+      const influence = falloff * falloff * step;
+      // Drag along the direction the cursor is travelling...
+      flake.vx += pointer.vx * DRAG * influence;
+      flake.vy += pointer.vy * DRAG * influence;
+      // ...plus a slight parting away from the cursor.
+      const part = Math.min(speed, 12) * PART * influence;
+      flake.vx += (dx / dist) * part;
+      flake.vy += (dy / dist) * part;
+
+      const pushed = Math.hypot(flake.vx, flake.vy);
+      if (pushed > MAX_PUSH_SPEED) {
+        flake.vx *= MAX_PUSH_SPEED / pushed;
+        flake.vy *= MAX_PUSH_SPEED / pushed;
+      }
     }
   }
 
   // Damp the pushed velocity so flakes drift back to their normal fall.
-  const damping = Math.pow(0.94, step);
+  const damping = Math.pow(0.92, step);
   flake.vx *= damping;
   flake.vy *= damping;
 

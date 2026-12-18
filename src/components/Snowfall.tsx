@@ -10,8 +10,6 @@ import {
 } from "../utils/snow";
 
 const STORAGE_KEY = "snow-enabled";
-/** Cursor counts as "moving" for this long after its last movement. */
-const MOVE_IDLE_MS = 80;
 
 const readPreference = (): boolean => {
   try {
@@ -77,7 +75,9 @@ export const Snowfall: React.FC = () => {
     let height = 0;
     let flakes: Flake[] = [];
     let pointer: Pointer | null = null;
-    let lastMove = 0;
+    // Pointer movement accumulated since the last frame.
+    let moveX = 0;
+    let moveY = 0;
     let frame = 0;
     let last = performance.now();
 
@@ -101,10 +101,16 @@ export const Snowfall: React.FC = () => {
       last = now;
       ctx.clearRect(0, 0, width, height);
       const rgb = modeRef.current === "dark" ? "255,255,255" : "110,140,185";
-      // Snow only reacts while the mouse is moving; a resting cursor is ignored.
-      const moving = pointer && now - lastMove < MOVE_IDLE_MS ? pointer : null;
+      // Smooth the pointer velocity. When the mouse rests it decays to ~0,
+      // so the snow simply falls past the cursor.
+      if (pointer) {
+        pointer.vx = pointer.vx * 0.8 + (moveX / Math.max(step, 0.1)) * 0.2;
+        pointer.vy = pointer.vy * 0.8 + (moveY / Math.max(step, 0.1)) * 0.2;
+      }
+      moveX = 0;
+      moveY = 0;
       for (const flake of flakes) {
-        stepFlake(flake, step, now, width, height, moving);
+        stepFlake(flake, step, now, width, height, pointer);
         ctx.beginPath();
         ctx.fillStyle = `rgba(${rgb},${flake.opacity})`;
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
@@ -125,8 +131,18 @@ export const Snowfall: React.FC = () => {
 
     // Mouse only: touch input never pushes the snow.
     const onPointerMove = (e: PointerEvent) => {
-      pointer = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
-      lastMove = performance.now();
+      if (e.pointerType !== "mouse") {
+        pointer = null;
+        return;
+      }
+      if (pointer) {
+        moveX += e.clientX - pointer.x;
+        moveY += e.clientY - pointer.y;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      } else {
+        pointer = { x: e.clientX, y: e.clientY, vx: 0, vy: 0 };
+      }
     };
     const onPointerLeave = () => {
       pointer = null;
