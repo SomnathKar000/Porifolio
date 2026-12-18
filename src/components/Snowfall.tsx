@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Contextvalues } from "../context/context";
 import {
   Flake,
@@ -6,34 +6,8 @@ import {
   createFlake,
   flakeCountFor,
   isSnowSeason,
-  snowSeasonYear,
   stepFlake,
 } from "../utils/snow";
-
-const STORAGE_KEY = "snow-enabled";
-
-// The saved choice is scoped to one Snow season, so last winter's choice
-// doesn't carry over into the next one.
-const seasonKey = () => String(snowSeasonYear(new Date()));
-
-const readPreference = (): boolean => {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === `${seasonKey()}:1`) return true;
-    if (stored === `${seasonKey()}:0`) return false;
-  } catch {
-    /* storage unavailable: fall back to on */
-  }
-  return true;
-};
-
-const writePreference = (enabled: boolean) => {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, `${seasonKey()}:${enabled ? "1" : "0"}`);
-  } catch {
-    /* ignore */
-  }
-};
 
 const useReducedMotion = (): boolean => {
   const [reduced, setReduced] = useState(
@@ -59,18 +33,11 @@ export const Snowfall: React.FC = () => {
   const reducedMotion = useReducedMotion();
   // Snowfall only exists during the Snow season (checked once per page load).
   const [inSeason] = useState(() => isSnowSeason(new Date()));
-  const [enabled, setEnabled] = useState<boolean>(readPreference);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
-  const active = inSeason && enabled && !reducedMotion;
-
-  const toggle = useCallback(() => {
-    const next = !enabled;
-    writePreference(next);
-    setEnabled(next);
-  }, [enabled]);
+  const active = inSeason && !reducedMotion;
 
   useEffect(() => {
     if (!active) return;
@@ -172,27 +139,13 @@ export const Snowfall: React.FC = () => {
     };
   }, [active]);
 
-  if (!inSeason || reducedMotion) return null;
+  if (!active) return null;
 
   return (
-    <>
-      {active && (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="fixed inset-0 w-full h-full pointer-events-none z-[9990] opacity-90"
-        />
-      )}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-pressed={enabled}
-        aria-label={enabled ? "Stop the snow" : "Let it snow"}
-        title={enabled ? "Stop the snow" : "Let it snow"}
-        className="fixed bottom-4 left-4 z-[9991] h-9 w-9 rounded-full border border-white/10 bg-[#1a1b1e]/80 text-base backdrop-blur hover:bg-[#2a2b2e] transition-colors"
-      >
-        {enabled ? "🎄" : "❄️"}
-      </button>
-    </>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 w-full h-full pointer-events-none z-[9990] opacity-90"
+    />
   );
 };
