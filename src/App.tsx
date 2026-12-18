@@ -7,6 +7,7 @@ import { BlogView } from "./views/BlogView";
 import { ContactView } from "./views/ContactView";
 import { CaseStudyView } from "./views/CaseStudyView";
 import { Toaster } from "./components/ui/Toast";
+import { Snowfall } from "./components/Snowfall";
 
 const App: React.FC = () => {
   return (
@@ -33,6 +34,9 @@ const App: React.FC = () => {
 
         {/* Global Toast Notifications */}
         <Toaster />
+
+        {/* Seasonal snow effect */}
+        <Snowfall />
       </div>
     </BrowserRouter>
   );
